@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR Generator</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#121212;
+    color:#fff;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.box{
+    width:90%;
+    max-width:400px;
+    background:#1e1e1e;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 0 15px rgba(0,0,0,.4);
+}
+h2{
+    color:#00e676;
+}
+textarea{
+    width:100%;
+    height:120px;
+    border:none;
+    outline:none;
+    border-radius:10px;
+    padding:10px;
+    font-size:16px;
+    resize:none;
+}
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:#00c853;
+    color:white;
+    font-size:17px;
+    cursor:pointer;
+}
+button:hover{
+    background:#00a844;
+}
+#qr{
+    margin-top:20px;
+}
+img{
+    max-width:250px;
+    border-radius:10px;
+    background:#fff;
+    padding:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>QR Code Generator</h2>
+
+<textarea id="text" placeholder="Type your message here..."></textarea>
+
+<button onclick="generateQR()">Generate QR</button>
+
+<div id="qr"></div>
+
+</div>
+
+<script>
+function generateQR(){
+
+let txt=document.getElementById("text").value.trim();
+
+if(txt===""){
+alert("Please enter a message.");
+return;
+}
+
+let url="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(txt);
+
+document.getElementById("qr").innerHTML=
+`<img src="${url}" alt="QR Codee"><br><br>
+<a href="${url}" download="qrcode.png">
+<button>Download QRr</button>
+</a>
+<button onclick="shareQR()">Share QR</button>`;
+}
+  async function shareQR() {
+
+    const img = document.querySelector("#qr img");
+
+    if (!img) {
+        alert("Generate QR first");
+        return;
+    }
+
+    try {
+
+        const response = await fetch(img.src);
+        const blob = await response.blob();
+
+        const file = new File([blob], "QRCode.png", {
+            type: "image/png"
+        });
+
+        if (navigator.share && navigator.canShare({ files: [file] })) {
+
+            await navigator.share({
+                title: "QR Code",
+                text: "Scan this QR",
+                files: [file]
+            });
+
+        } else {
+
+            alert("Your browser doesn't support sharing.");
+
+        }
+
+    } catch (e) {
+
+        alert("Share failed.");
+
+    }
+
+}
+</script>
+
+</body>
+</html>
+
+
